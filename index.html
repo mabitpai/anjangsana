@@ -50,11 +50,11 @@
       </div>
 
       <div class="flex items-center gap-2">
-        <button onclick="loadData()" title="Muat Ulang Data" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
-          <i data-lucide="refresh-cw" id="refreshIcon" class="w-4 h-4"></i>
+        <button onclick="loadData()" title="Muat Ulang Data" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center justify-center">
+          <span id="refreshIcon" class="inline-flex"><i data-lucide="refresh-cw" class="w-4 h-4"></i></span>
         </button>
-        <button onclick="toggleTheme()" title="Ganti Tema" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
-          <i data-lucide="moon" id="themeIcon" class="w-4 h-4"></i>
+        <button onclick="toggleTheme()" title="Ganti Tema" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center justify-center">
+          <span id="themeIcon" class="inline-flex"><i data-lucide="moon" class="w-4 h-4"></i></span>
         </button>
       </div>
     </div>
@@ -145,21 +145,44 @@
           </div>
           <div>
             <h3 class="font-bold text-lg">Form Konfirmasi Kehadiran</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Silakan pilih nama Anda lalu konfirmasi kehadiran.</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Ketik nama Anda lalu pilih dari daftar yang muncul.</p>
           </div>
         </div>
 
         <form id="attendanceForm" onsubmit="submitAttendance(event)" class="space-y-5">
-          <!-- Pencarian + Dropdown Nama -->
-          <div class="space-y-2">
-            <label class="block text-sm font-semibold">Cari & Pilih Nama Anda <span class="text-rose-500">*</span></label>
+          <!-- Live Search Autocomplete Nama -->
+          <div class="space-y-2 relative" id="memberAutocompleteWrapper">
+            <label for="memberSearchInput" class="block text-sm font-semibold">Cari & Pilih Nama Anda <span class="text-rose-500">*</span></label>
+            <input type="hidden" id="memberSelect" required />
             <div class="relative">
-              <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-3.5 text-slate-400"></i>
-              <input type="text" id="memberSearchInput" oninput="filterMemberDropdown()" placeholder="Ketik nama untuk menyaring daftar..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+              <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-3.5 text-slate-400 pointer-events-none"></i>
+              <input
+                type="text"
+                id="memberSearchInput"
+                autocomplete="off"
+                onfocus="openMemberDropdown()"
+                oninput="onSearchMemberInput()"
+                placeholder="Ketik nama Anda di sini..."
+                class="w-full pl-10 pr-10 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:ring-2 focus:ring-emerald-500 outline-none"
+              />
+              <button
+                type="button"
+                id="clearMemberBtn"
+                onclick="clearSelectedMember()"
+                title="Hapus pilihan"
+                class="hidden absolute right-3 top-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+              >
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
             </div>
-            <select id="memberSelect" onchange="onSelectMember()" required class="w-full px-3.5 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:ring-2 focus:ring-emerald-500 outline-none">
-              <option value="">-- Pilih Nama Anda --</option>
-            </select>
+
+            <!-- Daftar Hasil Pencarian Real-Time -->
+            <div
+              id="memberDropdownList"
+              class="hidden absolute left-0 right-0 z-20 mt-1 max-h-60 overflow-y-auto rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xl divide-y divide-slate-100 dark:divide-slate-700/70"
+            ></div>
+
+            <p id="selectedMemberBadge" class="hidden text-xs text-emerald-600 dark:text-emerald-400 font-semibold"></p>
             <p id="existingStatusHint" class="hidden text-xs text-amber-600 dark:text-amber-400 font-medium"></p>
           </div>
 
@@ -528,6 +551,15 @@
         document.getElementById('adminLoginBox').classList.add('hidden');
         document.getElementById('adminPanel').classList.remove('hidden');
       }
+
+      // Tutup dropdown autocomplete jika klik di luar kotak pencarian
+      document.addEventListener('click', (e) => {
+        const wrapper = document.getElementById('memberAutocompleteWrapper');
+        if (wrapper && !wrapper.contains(e.target)) {
+          document.getElementById('memberDropdownList').classList.add('hidden');
+        }
+      });
+
       loadData();
     });
 
@@ -545,8 +577,8 @@
     }
     function updateThemeIcon() {
       const isDark = document.documentElement.classList.contains('dark');
-      const icon = document.getElementById('themeIcon');
-      icon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+      const wrap = document.getElementById('themeIcon');
+      wrap.innerHTML = `<i data-lucide="${isDark ? 'sun' : 'moon'}" class="w-4 h-4"></i>`;
       lucide.createIcons();
     }
 
@@ -635,7 +667,7 @@
     // RENDER ALL
     function renderAll() {
       renderHero();
-      renderMemberDropdown();
+      renderMemberSuggestions(document.getElementById('memberSearchInput').value);
       renderDashboardStats();
       renderRecapList();
       renderCharts();
@@ -687,27 +719,86 @@
       document.getElementById('heroQuickCount').textContent = hadirCount;
     }
 
-    // FORM KONFIRMASI
-    function renderMemberDropdown(filterText = '') {
-      const select = document.getElementById('memberSelect');
-      const currentVal = select.value;
-      const q = filterText.toLowerCase();
-      const filtered = appState.anggota.filter(a => String(a.nama).toLowerCase().includes(q));
-
-      select.innerHTML = '<option value="">-- Pilih Nama Anda --</option>' +
-        filtered.map(a => {
-          const rec = appState.kehadiran.find(k => String(k.id_anggota) === String(a.id));
-          const badge = rec ? ` (${rec.status})` : '';
-          return `<option value="${esc(a.id)}">${esc(a.nama)}${esc(badge)}</option>`;
-        }).join('');
-
-      if (currentVal && filtered.some(a => String(a.id) === String(currentVal))) {
-        select.value = currentVal;
-      }
+    // ==================== LIVE AUTOCOMPLETE PENCARIAN NAMA ====================
+    function openMemberDropdown() {
+      const q = document.getElementById('memberSearchInput').value;
+      renderMemberSuggestions(q);
+      document.getElementById('memberDropdownList').classList.remove('hidden');
     }
 
-    function filterMemberDropdown() {
-      renderMemberDropdown(document.getElementById('memberSearchInput').value);
+    function onSearchMemberInput() {
+      const q = document.getElementById('memberSearchInput').value;
+      document.getElementById('clearMemberBtn').classList.toggle('hidden', !q);
+      // Reset pilihan jika pengguna mengetik ulang
+      document.getElementById('memberSelect').value = '';
+      document.getElementById('selectedMemberBadge').classList.add('hidden');
+      document.getElementById('existingStatusHint').classList.add('hidden');
+
+      renderMemberSuggestions(q);
+      document.getElementById('memberDropdownList').classList.remove('hidden');
+    }
+
+    function renderMemberSuggestions(filterText = '') {
+      const listEl = document.getElementById('memberDropdownList');
+      const q = filterText.trim().toLowerCase();
+      const filtered = appState.anggota.filter(a => String(a.nama).toLowerCase().includes(q));
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="px-4 py-3 text-xs text-slate-400 text-center">Nama "${esc(filterText)}" tidak ditemukan.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(a => {
+        const rec = appState.kehadiran.find(k => String(k.id_anggota) === String(a.id));
+        let statusBadge = '';
+        if (rec) {
+          const cls = rec.status === 'Hadir'
+            ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300'
+            : 'bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300';
+          statusBadge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${cls}">${esc(rec.status)}</span>`;
+        }
+        return `
+          <button
+            type="button"
+            onclick="selectMemberById('${esc(a.id)}')"
+            class="w-full text-left px-4 py-3 hover:bg-emerald-50 dark:hover:bg-slate-700/70 flex items-center justify-between gap-2 transition"
+          >
+            <div>
+              <div class="text-sm font-semibold text-slate-800 dark:text-slate-100">${esc(a.nama)}</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400">${esc(a.jabatan || '')}</div>
+            </div>
+            ${statusBadge}
+          </button>`;
+      }).join('');
+    }
+
+    function selectMemberById(id) {
+      const member = appState.anggota.find(a => String(a.id) === String(id));
+      if (!member) return;
+
+      document.getElementById('memberSelect').value = member.id;
+      document.getElementById('memberSearchInput').value = member.nama;
+      document.getElementById('clearMemberBtn').classList.remove('hidden');
+      document.getElementById('memberDropdownList').classList.add('hidden');
+
+      const badge = document.getElementById('selectedMemberBadge');
+      badge.textContent = `✓ Terpilih: ${member.nama}`;
+      badge.classList.remove('hidden');
+
+      onSelectMember();
+    }
+
+    function clearSelectedMember() {
+      document.getElementById('memberSelect').value = '';
+      document.getElementById('memberSearchInput').value = '';
+      document.getElementById('clearMemberBtn').classList.add('hidden');
+      document.getElementById('selectedMemberBadge').classList.add('hidden');
+      document.getElementById('existingStatusHint').classList.add('hidden');
+      document.querySelectorAll('input[name="status"]').forEach(r => r.checked = false);
+      document.getElementById('jumlahOrang').value = 1;
+      document.getElementById('alasanInput').value = '';
+      toggleStatusFields();
+      document.getElementById('memberSearchInput').focus();
     }
 
     function onSelectMember() {
@@ -756,8 +847,13 @@
       }
       const id_anggota = document.getElementById('memberSelect').value;
       const member = appState.anggota.find(a => String(a.id) === String(id_anggota));
+      if (!member) {
+        Swal.fire('Nama Belum Dipilih', 'Silakan ketik lalu klik/pilih nama Anda dari daftar yang muncul.', 'warning');
+        document.getElementById('memberSearchInput').focus();
+        return;
+      }
       const statusEl = document.querySelector('input[name="status"]:checked');
-      if (!member || !statusEl) return;
+      if (!statusEl) return;
 
       const btn = document.getElementById('submitBtn');
       btn.disabled = true;
