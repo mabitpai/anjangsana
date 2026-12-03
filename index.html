@@ -69,7 +69,10 @@
           <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Dashboard & Rekap
         </button>
         <button onclick="switchTab('giliran')" data-tab="giliran" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition">
-          <i data-lucide="repeat" class="w-4 h-4"></i> Giliran Tuan Rumah
+          <i data-lucide="repeat" class="w-4 h-4"></i> Giliran
+        </button>
+        <button onclick="switchTab('dokumentasi')" data-tab="dokumentasi" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition">
+          <i data-lucide="images" class="w-4 h-4"></i> Dokumentasi
         </button>
         <button onclick="switchTab('admin')" data-tab="admin" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition ml-auto">
           <i data-lucide="shield-check" class="w-4 h-4"></i> Admin
@@ -186,54 +189,66 @@
             <p id="existingStatusHint" class="hidden text-xs text-amber-600 dark:text-amber-400 font-medium"></p>
           </div>
 
-          <!-- Pilihan Hadir / Tidak Hadir -->
-          <div class="space-y-2">
-            <label class="block text-sm font-semibold">Status Kehadiran <span class="text-rose-500">*</span></label>
-            <div class="grid grid-cols-2 gap-3">
-              <label class="cursor-pointer">
-                <input type="radio" name="status" value="Hadir" onchange="toggleStatusFields()" class="peer hidden" required />
-                <div class="p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700 peer-checked:border-emerald-500 peer-checked:bg-emerald-50 dark:peer-checked:bg-emerald-950/40 text-center transition">
-                  <i data-lucide="check-circle" class="w-6 h-6 mx-auto mb-1 text-emerald-500"></i>
-                  <div class="font-bold text-sm">Hadir</div>
-                  <div class="text-[11px] text-slate-500 dark:text-slate-400">InsyaAllah hadir</div>
-                </div>
-              </label>
-              <label class="cursor-pointer">
-                <input type="radio" name="status" value="Tidak Hadir" onchange="toggleStatusFields()" class="peer hidden" required />
-                <div class="p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700 peer-checked:border-rose-500 peer-checked:bg-rose-50 dark:peer-checked:bg-rose-950/40 text-center transition">
-                  <i data-lucide="x-circle" class="w-6 h-6 mx-auto mb-1 text-rose-500"></i>
-                  <div class="font-bold text-sm">Tidak Hadir</div>
-                  <div class="text-[11px] text-slate-500 dark:text-slate-400">Berhalangan</div>
-                </div>
-              </label>
+          <!-- Pemberitahuan Khusus Tuan Rumah -->
+          <div id="hostAutoNotice" class="hidden p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 flex items-start gap-3">
+            <i data-lucide="home" class="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5"></i>
+            <div class="text-sm">
+              <div class="font-bold text-emerald-800 dark:text-emerald-200">Anda adalah Tuan Rumah Anjangsana ini!</div>
+              <p class="text-xs text-emerald-700 dark:text-emerald-300 mt-0.5">Kehadiran Anda sudah tercatat <strong>otomatis Hadir</strong> di dashboard dan tidak perlu mengisi formulir konfirmasi.</p>
             </div>
           </div>
 
-          <!-- Input Jika Hadir -->
-          <div id="hadirFields" class="hidden p-4 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900 space-y-2">
-            <label for="jumlahOrang" class="block text-sm font-semibold text-emerald-900 dark:text-emerald-200">
-              Jumlah Orang yang Hadir (termasuk Anda)
-            </label>
-            <div class="flex items-center gap-3">
-              <button type="button" onclick="adjustGuests(-1)" class="w-10 h-10 rounded-xl bg-white dark:bg-slate-800 border border-emerald-300 dark:border-emerald-800 font-bold text-lg flex items-center justify-center">-</button>
-              <input type="number" id="jumlahOrang" min="1" max="20" value="1" class="w-20 text-center py-2 rounded-xl bg-white dark:bg-slate-800 border border-emerald-300 dark:border-emerald-800 font-bold text-base outline-none" />
-              <button type="button" onclick="adjustGuests(1)" class="w-10 h-10 rounded-xl bg-white dark:bg-slate-800 border border-emerald-300 dark:border-emerald-800 font-bold text-lg flex items-center justify-center">+</button>
-              <span class="text-xs text-slate-500 dark:text-slate-400">orang</span>
+          <!-- Bagian Input Kehadiran (disembunyikan jika Tuan Rumah) -->
+          <div id="attendanceInputsWrapper" class="space-y-5">
+            <!-- Pilihan Hadir / Tidak Hadir -->
+            <div class="space-y-2">
+              <label class="block text-sm font-semibold">Status Kehadiran <span class="text-rose-500">*</span></label>
+              <div class="grid grid-cols-2 gap-3">
+                <label class="cursor-pointer">
+                  <input type="radio" name="status" value="Hadir" onchange="toggleStatusFields()" class="peer hidden" required />
+                  <div class="p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700 peer-checked:border-emerald-500 peer-checked:bg-emerald-50 dark:peer-checked:bg-emerald-950/40 text-center transition">
+                    <i data-lucide="check-circle" class="w-6 h-6 mx-auto mb-1 text-emerald-500"></i>
+                    <div class="font-bold text-sm">Hadir</div>
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400">InsyaAllah hadir</div>
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="status" value="Tidak Hadir" onchange="toggleStatusFields()" class="peer hidden" required />
+                  <div class="p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700 peer-checked:border-rose-500 peer-checked:bg-rose-50 dark:peer-checked:bg-rose-950/40 text-center transition">
+                    <i data-lucide="x-circle" class="w-6 h-6 mx-auto mb-1 text-rose-500"></i>
+                    <div class="font-bold text-sm">Tidak Hadir</div>
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400">Berhalangan</div>
+                  </div>
+                </label>
+              </div>
             </div>
-            <p class="text-[11px] text-emerald-700 dark:text-emerald-400">Contoh: 1 = datang sendiri, 2 = bersama pasangan, 3 = bersama pasangan & 1 anak.</p>
-          </div>
 
-          <!-- Input Jika Tidak Hadir -->
-          <div id="tidakHadirFields" class="hidden p-4 rounded-2xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900 space-y-2">
-            <label for="alasanInput" class="block text-sm font-semibold text-rose-900 dark:text-rose-200">
-              Alasan Tidak Hadir <span class="text-rose-500">*</span>
-            </label>
-            <textarea id="alasanInput" rows="2" placeholder="Contoh: Ada acara keluarga / sedang di luar kota / kurang sehat..." class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-rose-200 dark:border-rose-800 text-sm outline-none focus:ring-2 focus:ring-rose-500"></textarea>
-          </div>
+            <!-- Input Jika Hadir -->
+            <div id="hadirFields" class="hidden p-4 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900 space-y-2">
+              <label for="jumlahOrang" class="block text-sm font-semibold text-emerald-900 dark:text-emerald-200">
+                Jumlah Orang yang Hadir (termasuk Anda)
+              </label>
+              <div class="flex items-center gap-3">
+                <button type="button" onclick="adjustGuests(-1)" class="w-10 h-10 rounded-xl bg-white dark:bg-slate-800 border border-emerald-300 dark:border-emerald-800 font-bold text-lg flex items-center justify-center">-</button>
+                <input type="number" id="jumlahOrang" min="1" max="20" value="1" class="w-20 text-center py-2 rounded-xl bg-white dark:bg-slate-800 border border-emerald-300 dark:border-emerald-800 font-bold text-base outline-none" />
+                <button type="button" onclick="adjustGuests(1)" class="w-10 h-10 rounded-xl bg-white dark:bg-slate-800 border border-emerald-300 dark:border-emerald-800 font-bold text-lg flex items-center justify-center">+</button>
+                <span class="text-xs text-slate-500 dark:text-slate-400">orang</span>
+              </div>
+              <p class="text-[11px] text-emerald-700 dark:text-emerald-400">Contoh: 1 = datang sendiri, 2 = bersama pasangan, 3 = bersama pasangan & 1 anak.</p>
+            </div>
 
-          <button type="submit" id="submitBtn" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 transition">
-            <i data-lucide="send" class="w-4 h-4"></i> Kirim Konfirmasi Kehadiran
-          </button>
+            <!-- Input Jika Tidak Hadir -->
+            <div id="tidakHadirFields" class="hidden p-4 rounded-2xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900 space-y-2">
+              <label for="alasanInput" class="block text-sm font-semibold text-rose-900 dark:text-rose-200">
+                Alasan Tidak Hadir <span class="text-rose-500">*</span>
+              </label>
+              <textarea id="alasanInput" rows="2" placeholder="Contoh: Ada acara keluarga / sedang di luar kota / kurang sehat..." class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-rose-200 dark:border-rose-800 text-sm outline-none focus:ring-2 focus:ring-rose-500"></textarea>
+            </div>
+
+            <button type="submit" id="submitBtn" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 transition">
+              <i data-lucide="send" class="w-4 h-4"></i> Kirim Konfirmasi Kehadiran
+            </button>
+          </div>
         </form>
       </div>
     </section>
@@ -271,7 +286,7 @@
             Estimasi Tamu <i data-lucide="users" class="w-4 h-4 text-blue-500"></i>
           </div>
           <div id="statTotalOrang" class="text-2xl sm:text-3xl font-extrabold text-blue-600 dark:text-blue-400 mt-1">0</div>
-          <div class="text-[11px] text-slate-500 mt-0.5">Total orang (termasuk keluarga)</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">Total tamu hadir (diluar tuan rumah)</div>
         </div>
 
         <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
@@ -364,7 +379,38 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 4: ADMIN ==================== -->
+    <!-- ==================== TAB 4: DOKUMENTASI ==================== -->
+    <section id="tab-dokumentasi" class="tab-section hidden space-y-5">
+      <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h3 class="font-bold text-lg flex items-center gap-2">
+            <i data-lucide="images" class="w-5 h-5 text-emerald-500"></i> Galeri Dokumentasi
+          </h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Foto Google Drive & Video (YouTube, Reels IG, TikTok) kegiatan anjangsana.</p>
+        </div>
+        <select id="docSessionFilter" onchange="renderDocumentation()" class="px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold outline-none">
+          <option value="ALL">Semua Sesi Anjangsana</option>
+        </select>
+      </div>
+
+      <!-- GALERI FOTO GOOGLE DRIVE -->
+      <div class="space-y-3">
+        <h4 class="font-bold text-sm text-slate-700 dark:text-slate-300 flex items-center gap-2 px-1">
+          <i data-lucide="camera" class="w-4 h-4 text-emerald-500"></i> Foto Kegiatan (Google Drive)
+        </h4>
+        <div id="docPhotosContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- GALERI VIDEO YOUTUBE / IG REELS / TIKTOK -->
+      <div class="space-y-3 pt-2">
+        <h4 class="font-bold text-sm text-slate-700 dark:text-slate-300 flex items-center gap-2 px-1">
+          <i data-lucide="play-circle" class="w-4 h-4 text-rose-500"></i> Video Dokumentasi (YouTube, Reels IG, TikTok)
+        </h4>
+        <div id="docVideosContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: ADMIN ==================== -->
     <section id="tab-admin" class="tab-section hidden space-y-5">
       <!-- LOGIN ADMIN -->
       <div id="adminLoginBox" class="max-w-md mx-auto bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm text-center space-y-4">
@@ -373,7 +419,7 @@
         </div>
         <div>
           <h3 class="font-bold text-lg">Akses Pengaturan Admin</h3>
-          <p class="text-xs text-slate-500">Masukkan PIN Admin untuk mengelola jadwal, lokasi Maps, dan daftar anggota. (Default: 123456)</p>
+          <p class="text-xs text-slate-500">Masukkan PIN Admin untuk mengelola jadwal, dokumentasi, dan daftar anggota. (Default: 123456)</p>
         </div>
         <form onsubmit="loginAdmin(event)" class="space-y-3">
           <input type="password" id="adminPinInput" placeholder="Masukkan PIN Admin" required class="w-full text-center tracking-widest font-bold px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-emerald-500" />
@@ -384,9 +430,10 @@
       <!-- PANEL ADMIN AKTIF -->
       <div id="adminPanel" class="hidden space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
-          <div class="flex gap-2">
+          <div class="flex flex-wrap gap-2">
             <button onclick="switchAdminSubTab('jadwal')" id="subBtn-jadwal" class="admin-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white">Atur Jadwal</button>
             <button onclick="switchAdminSubTab('anggota')" id="subBtn-anggota" class="admin-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800">Daftar Anggota</button>
+            <button onclick="switchAdminSubTab('dokumentasi')" id="subBtn-dokumentasi" class="admin-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800">Dokumentasi</button>
             <button onclick="switchAdminSubTab('keamanan')" id="subBtn-keamanan" class="admin-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800">PIN</button>
           </div>
           <button onclick="logoutAdmin()" class="text-xs font-semibold text-rose-500 hover:underline">Keluar Admin</button>
@@ -406,7 +453,7 @@
                 <input type="text" id="sesiJudul" value="Anjangsana Keluarga Besar SMAN 1 Yosowilangun" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none" />
               </div>
               <div>
-                <label class="block text-xs font-semibold mb-1">Pilih Tuan Rumah (dari Anggota)</label>
+                <label class="block text-xs font-semibold mb-1">Pilih Tuan Rumah (Otomatis Hadir)</label>
                 <select id="sesiHostSelect" onchange="fillHostName()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none">
                   <option value="">-- Pilih / Ketik Manual di Sebelah --</option>
                 </select>
@@ -454,7 +501,6 @@
         <!-- SUB-TAB: KELOLA ANGGOTA -->
         <div id="adminSub-anggota" class="admin-sub hidden space-y-5">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <!-- Tambah Satu -->
             <div class="bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm">
               <h3 class="font-bold text-sm mb-3">Tambah Anggota Baru</h3>
               <form onsubmit="saveMember(event)" class="space-y-3">
@@ -464,7 +510,6 @@
               </form>
             </div>
 
-            <!-- Tambah Massal -->
             <div class="bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm">
               <h3 class="font-bold text-sm mb-1">Tambah Massal (Copy-Paste)</h3>
               <p class="text-[11px] text-slate-500 mb-2">1 baris = 1 nama. Opsional tambah jabatan dengan tanda <code>|</code> (Contoh: <code>Budi, S.Pd | Guru</code>)</p>
@@ -484,6 +529,45 @@
           </div>
         </div>
 
+        <!-- SUB-TAB: KELOLA DOKUMENTASI -->
+        <div id="adminSub-dokumentasi" class="admin-sub hidden space-y-5">
+          <div class="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <h3 class="font-bold text-base mb-1">Tambah Dokumentasi Foto / Video</h3>
+            <p class="text-xs text-slate-500 mb-4">Tempel link Google Drive (pastikan akses "Siapa saja yang memiliki link") atau link YouTube / Instagram Reels / TikTok.</p>
+            <form onsubmit="saveDocumentation(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Sesi Anjangsana</label>
+                <select id="dokSesiSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none">
+                  <option value="">-- Umum / Semua Sesi --</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Jenis Media *</label>
+                <select id="dokTipe" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none">
+                  <option value="foto">Foto Google Drive (Link File / Folder)</option>
+                  <option value="video">Video (YouTube / IG Reels / TikTok)</option>
+                </select>
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold mb-1">Judul / Keterangan *</label>
+                <input type="text" id="dokJudul" placeholder="Contoh: Foto Bersama di Kediaman Bpk. Ahmad" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold mb-1">Link URL (Google Drive / YouTube / IG / TikTok) *</label>
+                <input type="url" id="dokUrl" placeholder="https://drive.google.com/file/d/... atau https://youtu.be/..." required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none" />
+              </div>
+              <div class="sm:col-span-2">
+                <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition">Simpan Dokumentasi</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <h3 class="font-bold text-sm mb-3">Daftar Dokumentasi Terunggah</h3>
+            <div id="adminDocList" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
+          </div>
+        </div>
+
         <!-- SUB-TAB: UBAH PIN -->
         <div id="adminSub-keamanan" class="admin-sub hidden">
           <div class="max-w-md bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
@@ -498,19 +582,22 @@
     </section>
   </main>
 
-  <!-- MOBILE BOTTOM NAVIGATION -->
-  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 glass bg-white/90 dark:bg-slate-900/90 border-t border-slate-200 dark:border-slate-800 px-2 py-1.5">
-    <div class="grid grid-cols-4 gap-1">
-      <button onclick="switchTab('konfirmasi')" data-tab="konfirmasi" class="mobile-nav-btn flex flex-col items-center py-1.5 rounded-xl text-[11px] font-semibold transition">
+  <!-- MOBILE BOTTOM NAVIGATION (5 TAB) -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 glass bg-white/90 dark:bg-slate-900/90 border-t border-slate-200 dark:border-slate-800 px-1.5 py-1.5">
+    <div class="grid grid-cols-5 gap-1">
+      <button onclick="switchTab('konfirmasi')" data-tab="konfirmasi" class="mobile-nav-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-semibold transition">
         <i data-lucide="check-circle-2" class="w-5 h-5 mb-0.5"></i> Konfirmasi
       </button>
-      <button onclick="switchTab('dashboard')" data-tab="dashboard" class="mobile-nav-btn flex flex-col items-center py-1.5 rounded-xl text-[11px] font-semibold transition">
-        <i data-lucide="bar-chart-3" class="w-5 h-5 mb-0.5"></i> Dashboard
+      <button onclick="switchTab('dashboard')" data-tab="dashboard" class="mobile-nav-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-semibold transition">
+        <i data-lucide="bar-chart-3" class="w-5 h-5 mb-0.5"></i> Rekap
       </button>
-      <button onclick="switchTab('giliran')" data-tab="giliran" class="mobile-nav-btn flex flex-col items-center py-1.5 rounded-xl text-[11px] font-semibold transition">
+      <button onclick="switchTab('giliran')" data-tab="giliran" class="mobile-nav-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-semibold transition">
         <i data-lucide="repeat" class="w-5 h-5 mb-0.5"></i> Giliran
       </button>
-      <button onclick="switchTab('admin')" data-tab="admin" class="mobile-nav-btn flex flex-col items-center py-1.5 rounded-xl text-[11px] font-semibold transition">
+      <button onclick="switchTab('dokumentasi')" data-tab="dokumentasi" class="mobile-nav-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-semibold transition">
+        <i data-lucide="images" class="w-5 h-5 mb-0.5"></i> Galeri
+      </button>
+      <button onclick="switchTab('admin')" data-tab="admin" class="mobile-nav-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-semibold transition">
         <i data-lucide="shield-check" class="w-5 h-5 mb-0.5"></i> Admin
       </button>
     </div>
@@ -527,6 +614,7 @@
       sessions: [],
       anggota: [],
       kehadiran: [],
+      dokumentasi: [],
       viewingSessionId: null,
       adminPin: sessionStorage.getItem('anjangsana_pin') || null
     };
@@ -542,6 +630,11 @@
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
 
+    const isHostMember = (memberId) => {
+      if (!appState.activeSession || !appState.activeSession.id_anggota_tuan_rumah || !memberId) return false;
+      return String(appState.activeSession.id_anggota_tuan_rumah) === String(memberId);
+    };
+
     // INIT
     document.addEventListener('DOMContentLoaded', () => {
       initTheme();
@@ -552,7 +645,6 @@
         document.getElementById('adminPanel').classList.remove('hidden');
       }
 
-      // Tutup dropdown autocomplete jika klik di luar kotak pencarian
       document.addEventListener('click', (e) => {
         const wrapper = document.getElementById('memberAutocompleteWrapper');
         if (wrapper && !wrapper.contains(e.target)) {
@@ -595,7 +687,7 @@
 
       document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
         const active = btn.dataset.tab === tabName;
-        btn.className = 'mobile-nav-btn flex flex-col items-center py-1.5 rounded-xl text-[11px] font-semibold transition ' +
+        btn.className = 'mobile-nav-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-semibold transition ' +
           (active ? 'text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50' : 'text-slate-500 dark:text-slate-400');
       });
 
@@ -639,6 +731,7 @@
         appState.sessions = json.data.sessions || [];
         appState.anggota = (json.data.anggota || []).sort((a, b) => String(a.nama).localeCompare(String(b.nama)));
         appState.kehadiran = json.data.kehadiran || [];
+        appState.dokumentasi = json.data.dokumentasi || [];
         if (appState.activeSession) appState.viewingSessionId = appState.activeSession.id_sesi;
 
         renderAll();
@@ -661,7 +754,37 @@
 
     function changeViewingSession(id) {
       appState.viewingSessionId = id;
+      clearSelectedMember(false);
       loadData(id);
+    }
+
+    // DATA KEHADIRAN EFEKTIF (TERMASUK TUAN RUMAH OTOMATIS HADIR)
+    function getMergedAttendance() {
+      return appState.anggota.map(a => {
+        if (isHostMember(a.id)) {
+          return {
+            id_anggota: a.id,
+            nama: a.nama,
+            jabatan: a.jabatan,
+            status: 'Hadir',
+            is_host: true,
+            jumlah_orang: 0,
+            alasan: '',
+            timestamp: 'Otomatis (Tuan Rumah)'
+          };
+        }
+        const rec = appState.kehadiran.find(k => String(k.id_anggota) === String(a.id));
+        return {
+          id_anggota: a.id,
+          nama: a.nama,
+          jabatan: a.jabatan,
+          status: rec ? rec.status : 'Belum',
+          is_host: false,
+          jumlah_orang: rec ? (parseInt(rec.jumlah_orang, 10) || 1) : 0,
+          alasan: rec ? rec.alasan : '',
+          timestamp: rec ? rec.timestamp : ''
+        };
+      });
     }
 
     // RENDER ALL
@@ -672,6 +795,8 @@
       renderRecapList();
       renderCharts();
       renderRotation();
+      populateDocFilters();
+      renderDocumentation();
       renderAdminData();
       lucide.createIcons();
     }
@@ -715,8 +840,8 @@
         notesEl.classList.add('hidden');
       }
 
-      const hadirCount = appState.kehadiran.filter(k => k.status === 'Hadir').length;
-      document.getElementById('heroQuickCount').textContent = hadirCount;
+      const stats = getStats();
+      document.getElementById('heroQuickCount').textContent = stats.hadir;
     }
 
     // ==================== LIVE AUTOCOMPLETE PENCARIAN NAMA ====================
@@ -729,10 +854,11 @@
     function onSearchMemberInput() {
       const q = document.getElementById('memberSearchInput').value;
       document.getElementById('clearMemberBtn').classList.toggle('hidden', !q);
-      // Reset pilihan jika pengguna mengetik ulang
       document.getElementById('memberSelect').value = '';
       document.getElementById('selectedMemberBadge').classList.add('hidden');
       document.getElementById('existingStatusHint').classList.add('hidden');
+      document.getElementById('hostAutoNotice').classList.add('hidden');
+      document.getElementById('attendanceInputsWrapper').classList.remove('hidden');
 
       renderMemberSuggestions(q);
       document.getElementById('memberDropdownList').classList.remove('hidden');
@@ -749,13 +875,17 @@
       }
 
       listEl.innerHTML = filtered.map(a => {
-        const rec = appState.kehadiran.find(k => String(k.id_anggota) === String(a.id));
         let statusBadge = '';
-        if (rec) {
-          const cls = rec.status === 'Hadir'
-            ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300'
-            : 'bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300';
-          statusBadge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${cls}">${esc(rec.status)}</span>`;
+        if (isHostMember(a.id)) {
+          statusBadge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-100 text-teal-700 dark:bg-teal-900/50 dark:text-teal-300">Tuan Rumah</span>`;
+        } else {
+          const rec = appState.kehadiran.find(k => String(k.id_anggota) === String(a.id));
+          if (rec) {
+            const cls = rec.status === 'Hadir'
+              ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300'
+              : 'bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300';
+            statusBadge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${cls}">${esc(rec.status)}</span>`;
+          }
         }
         return `
           <button
@@ -788,24 +918,39 @@
       onSelectMember();
     }
 
-    function clearSelectedMember() {
+    function clearSelectedMember(focusInput = true) {
       document.getElementById('memberSelect').value = '';
       document.getElementById('memberSearchInput').value = '';
       document.getElementById('clearMemberBtn').classList.add('hidden');
       document.getElementById('selectedMemberBadge').classList.add('hidden');
       document.getElementById('existingStatusHint').classList.add('hidden');
+      document.getElementById('hostAutoNotice').classList.add('hidden');
+      document.getElementById('attendanceInputsWrapper').classList.remove('hidden');
       document.querySelectorAll('input[name="status"]').forEach(r => r.checked = false);
       document.getElementById('jumlahOrang').value = 1;
       document.getElementById('alasanInput').value = '';
       toggleStatusFields();
-      document.getElementById('memberSearchInput').focus();
+      if (focusInput) document.getElementById('memberSearchInput').focus();
     }
 
     function onSelectMember() {
       const id = document.getElementById('memberSelect').value;
       const hint = document.getElementById('existingStatusHint');
-      const rec = appState.kehadiran.find(k => String(k.id_anggota) === String(id));
+      const hostNotice = document.getElementById('hostAutoNotice');
+      const inputsWrap = document.getElementById('attendanceInputsWrapper');
 
+      if (isHostMember(id)) {
+        hint.classList.add('hidden');
+        hostNotice.classList.remove('hidden');
+        inputsWrap.classList.add('hidden');
+        lucide.createIcons();
+        return;
+      }
+
+      hostNotice.classList.add('hidden');
+      inputsWrap.classList.remove('hidden');
+
+      const rec = appState.kehadiran.find(k => String(k.id_anggota) === String(id));
       if (rec) {
         hint.textContent = `Anda sebelumnya sudah konfirmasi "${rec.status}" pada ${rec.timestamp}. Kirim ulang jika ingin memperbarui.`;
         hint.classList.remove('hidden');
@@ -846,6 +991,8 @@
         return;
       }
       const id_anggota = document.getElementById('memberSelect').value;
+      if (isHostMember(id_anggota)) return;
+
       const member = appState.anggota.find(a => String(a.id) === String(id_anggota));
       if (!member) {
         Swal.fire('Nama Belum Dipilih', 'Silakan ketik lalu klik/pilih nama Anda dari daftar yang muncul.', 'warning');
@@ -887,14 +1034,19 @@
 
     // DASHBOARD & CHARTS
     function getStats() {
-      const total = appState.anggota.length;
-      const hadirList = appState.kehadiran.filter(k => k.status === 'Hadir');
-      const tidakList = appState.kehadiran.filter(k => k.status === 'Tidak Hadir');
-      const hadir = hadirList.length;
-      const tidak = tidakList.length;
-      const belum = Math.max(0, total - (hadir + tidak));
-      const totalOrang = hadirList.reduce((acc, cur) => acc + (parseInt(cur.jumlah_orang, 10) || 1), 0);
-      return { total, hadir, tidak, belum, totalOrang };
+      const merged = getMergedAttendance();
+      const total = merged.length;
+      const hadirList = merged.filter(m => m.status === 'Hadir');
+      const tidakList = merged.filter(m => m.status === 'Tidak Hadir');
+      const belumList = merged.filter(m => m.status === 'Belum');
+      const totalOrang = hadirList.reduce((acc, cur) => acc + (cur.is_host ? 0 : (parseInt(cur.jumlah_orang, 10) || 1)), 0);
+      return {
+        total,
+        hadir: hadirList.length,
+        tidak: tidakList.length,
+        belum: belumList.length,
+        totalOrang
+      };
     }
 
     function renderDashboardStats() {
@@ -964,17 +1116,7 @@
       const filter = document.getElementById('recapFilter').value;
       const container = document.getElementById('recapContainer');
 
-      const merged = appState.anggota.map(a => {
-        const rec = appState.kehadiran.find(k => String(k.id_anggota) === String(a.id));
-        return {
-          nama: a.nama,
-          jabatan: a.jabatan,
-          status: rec ? rec.status : 'Belum',
-          jumlah_orang: rec ? rec.jumlah_orang : 0,
-          alasan: rec ? rec.alasan : '',
-          timestamp: rec ? rec.timestamp : ''
-        };
-      }).filter(item => {
+      const merged = getMergedAttendance().filter(item => {
         const matchQ = String(item.nama).toLowerCase().includes(q);
         const matchF = filter === 'ALL' || item.status === filter;
         return matchQ && matchF;
@@ -988,7 +1130,10 @@
       container.innerHTML = merged.map(item => {
         let badge = '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">Belum Isi</span>';
         let detail = '';
-        if (item.status === 'Hadir') {
+        if (item.is_host) {
+          badge = `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300">Tuan Rumah (Hadir)</span>`;
+          detail = `<div class="text-[11px] text-teal-600 dark:text-teal-400 mt-0.5">Otomatis hadir sebagai tuan rumah</div>`;
+        } else if (item.status === 'Hadir') {
           badge = `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">Hadir (${item.jumlah_orang} org)</span>`;
           detail = `<div class="text-[11px] text-slate-400 mt-0.5">Konfirmasi: ${esc(item.timestamp)}</div>`;
         } else if (item.status === 'Tidak Hadir') {
@@ -1012,13 +1157,10 @@
       const s = appState.activeSession;
       if (!s) return '';
 
+      const merged = getMergedAttendance();
       const stats = getStats();
-      const hadirList = appState.kehadiran
-        .filter(k => k.status === 'Hadir')
-        .sort((a, b) => String(a.nama).localeCompare(String(b.nama)));
-      const tidakList = appState.kehadiran
-        .filter(k => k.status === 'Tidak Hadir')
-        .sort((a, b) => String(a.nama).localeCompare(String(b.nama)));
+      const hadirList = merged.filter(k => k.status === 'Hadir');
+      const tidakList = merged.filter(k => k.status === 'Tidak Hadir');
 
       let text = `*REKAP KEHADIRAN ANJANGSANA*\n`;
       text += `*${s.judul || 'Keluarga Besar SMAN 1 Yosowilangun'}*\n`;
@@ -1032,14 +1174,15 @@
       }
       text += `────────────────────\n`;
       text += `📊 *RINGKASAN:*\n`;
-      text += `• Hadir: *${stats.hadir} anggota* (Estimasi *${stats.totalOrang} orang*)\n`;
+      text += `• Hadir: *${stats.hadir} anggota* (Estimasi tamu: *${stats.totalOrang} orang*)\n`;
       text += `• Tidak Hadir: *${stats.tidak} anggota*\n`;
       text += `• Belum Konfirmasi: *${stats.belum} anggota*\n\n`;
 
       text += `✅ *DAFTAR HADIR (${hadirList.length}):*\n`;
       if (hadirList.length > 0) {
         hadirList.forEach((item, idx) => {
-          text += `${idx + 1}. ${item.nama} (${item.jumlah_orang || 1} org)\n`;
+          const info = item.is_host ? 'Tuan Rumah' : `${item.jumlah_orang || 1} org`;
+          text += `${idx + 1}. ${item.nama} (${info})\n`;
         });
       } else {
         text += `_Belum ada konfirmasi hadir_\n`;
@@ -1063,8 +1206,7 @@
         Swal.fire('Belum Ada Jadwal', 'Tidak ada jadwal aktif untuk dibagikan.', 'info');
         return;
       }
-      const text = generateWhatsAppRecapText();
-      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+      window.open(`https://wa.me/?text=${encodeURIComponent(generateWhatsAppRecapText())}`, '_blank');
     }
 
     async function copyRecapText() {
@@ -1083,13 +1225,137 @@
         document.execCommand('copy');
         document.body.removeChild(ta);
       }
-      Swal.fire({
-        icon: 'success',
-        title: 'Teks Disalin!',
-        text: 'Rekap kehadiran siap ditempel (paste) ke grup WhatsApp.',
-        timer: 1800,
-        showConfirmButton: false
-      });
+      Swal.fire({ icon: 'success', title: 'Teks Disalin!', text: 'Rekap kehadiran siap ditempel ke grup WhatsApp.', timer: 1800, showConfirmButton: false });
+    }
+
+    // ==================== TAB DOKUMENTASI (GOOGLE DRIVE & VIDEO) ====================
+    function populateDocFilters() {
+      const pubFilter = document.getElementById('docSessionFilter');
+      const admSelect = document.getElementById('dokSesiSelect');
+      const curPub = pubFilter.value;
+
+      const options = appState.sessions.map(s => `<option value="${esc(s.id_sesi)}">${esc(s.tuan_rumah)} (${esc(s.tanggal)})</option>`).join('');
+      pubFilter.innerHTML = '<option value="ALL">Semua Sesi Anjangsana</option>' + options;
+      if (curPub) pubFilter.value = curPub;
+
+      admSelect.innerHTML = '<option value="">-- Umum / Semua Sesi --</option>' + options;
+      if (appState.activeSession) admSelect.value = appState.activeSession.id_sesi;
+    }
+
+    function parseGoogleDrive(url) {
+      const folderMatch = url.match(/\/folders\/([a-zA-Z0-9_-]+)/);
+      if (folderMatch) return { type: 'folder', id: folderMatch[1] };
+      const fileMatch = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (fileMatch) return { type: 'file', id: fileMatch[1] };
+      return { type: 'unknown', id: null };
+    }
+
+    function parseVideoEmbed(url) {
+      // YouTube (watch, youtu.be, shorts)
+      const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      if (ytMatch) {
+        return {
+          platform: 'YouTube',
+          badgeClass: 'bg-red-100 text-red-700',
+          embedUrl: `https://www.youtube.com/embed/${ytMatch[1]}`,
+          aspect: 'aspect-video'
+        };
+      }
+      // Instagram Reels / Post
+      const igMatch = url.match(/instagram\.com\/(?:reel|reels|p)\/([a-zA-Z0-9_-]+)/);
+      if (igMatch) {
+        return {
+          platform: 'Instagram Reels',
+          badgeClass: 'bg-pink-100 text-pink-700',
+          embedUrl: `https://www.instagram.com/reel/${igMatch[1]}/embed`,
+          aspect: 'h-[480px]'
+        };
+      }
+      // TikTok
+      const ttMatch = url.match(/tiktok\.com\/.*\/video\/(\d+)/);
+      if (ttMatch) {
+        return {
+          platform: 'TikTok',
+          badgeClass: 'bg-slate-200 text-slate-800',
+          embedUrl: `https://www.tiktok.com/embed/v2/${ttMatch[1]}`,
+          aspect: 'h-[520px]'
+        };
+      }
+      return { platform: 'Video', badgeClass: 'bg-blue-100 text-blue-700', embedUrl: null, aspect: '' };
+    }
+
+    function renderDocumentation() {
+      const filterSesi = document.getElementById('docSessionFilter').value;
+      const items = appState.dokumentasi.filter(d => filterSesi === 'ALL' || String(d.id_sesi) === String(filterSesi));
+
+      const photos = items.filter(d => d.tipe === 'foto');
+      const videos = items.filter(d => d.tipe === 'video');
+
+      const photoWrap = document.getElementById('docPhotosContainer');
+      if (!photos.length) {
+        photoWrap.innerHTML = '<div class="sm:col-span-2 lg:col-span-3 bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-8 text-center text-xs text-slate-400">Belum ada foto dokumentasi untuk sesi ini.</div>';
+      } else {
+        photoWrap.innerHTML = photos.map(p => {
+          const drv = parseGoogleDrive(p.url);
+          if (drv.type === 'folder') {
+            return `
+              <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm flex flex-col">
+                <div class="h-44 bg-gradient-to-br from-emerald-50 to-teal-100 dark:from-emerald-950/60 dark:to-slate-800 flex flex-col items-center justify-center p-4 text-center">
+                  <i data-lucide="folder-open" class="w-10 h-10 text-emerald-600 dark:text-emerald-400 mb-2"></i>
+                  <span class="text-xs font-bold text-emerald-700 dark:text-emerald-300">Album Folder Google Drive</span>
+                </div>
+                <div class="p-3.5 flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="font-bold text-sm truncate">${esc(p.judul)}</div>
+                    <div class="text-[11px] text-slate-400">${esc(p.timestamp)}</div>
+                  </div>
+                  <a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer" class="shrink-0 px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Buka</a>
+                </div>
+              </div>`;
+          }
+          const imgSrc = drv.type === 'file' ? `https://drive.google.com/thumbnail?id=${drv.id}&sz=w1000` : p.url;
+          return `
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm group">
+              <a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer" class="block h-48 bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                <img src="${esc(imgSrc)}" alt="${esc(p.judul)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" onerror="this.src='https://placehold.co/600x400?text=Buka+Foto+di+Drive'" />
+              </a>
+              <div class="p-3.5 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="font-bold text-sm truncate">${esc(p.judul)}</div>
+                  <div class="text-[11px] text-slate-400">${esc(p.timestamp)}</div>
+                </div>
+                <a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer" class="shrink-0 text-xs font-semibold text-emerald-600 hover:underline">Lihat</a>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      const videoWrap = document.getElementById('docVideosContainer');
+      if (!videos.length) {
+        videoWrap.innerHTML = '<div class="md:col-span-2 bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-8 text-center text-xs text-slate-400">Belum ada video dokumentasi untuk sesi ini.</div>';
+      } else {
+        videoWrap.innerHTML = videos.map(v => {
+          const emb = parseVideoEmbed(v.url);
+          const playerHtml = emb.embedUrl
+            ? `<iframe src="${esc(emb.embedUrl)}" class="w-full ${emb.aspect} bg-black" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>`
+            : `<div class="h-44 bg-slate-100 dark:bg-slate-800 flex flex-col items-center justify-center p-4 text-center">
+                 <i data-lucide="video" class="w-9 h-9 text-slate-400 mb-2"></i>
+                 <a href="${esc(v.url)}" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Tonton Video</a>
+               </div>`;
+          return `
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+              ${playerHtml}
+              <div class="p-3.5 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full ${emb.badgeClass} mb-1">${emb.platform}</span>
+                  <div class="font-bold text-sm truncate">${esc(v.judul)}</div>
+                </div>
+                <a href="${esc(v.url)}" target="_blank" rel="noopener noreferrer" class="shrink-0 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold hover:bg-emerald-100 hover:text-emerald-700 transition">Buka Asli</a>
+              </div>
+            </div>`;
+        }).join('');
+      }
+      lucide.createIcons();
     }
 
     // GILIRAN TUAN RUMAH
@@ -1184,6 +1450,17 @@
           </div>
         </div>`).join('') : '<div class="text-xs text-slate-400">Belum ada jadwal.</div>';
 
+      // Daftar dokumentasi admin
+      const docEl = document.getElementById('adminDocList');
+      docEl.innerHTML = appState.dokumentasi.length ? appState.dokumentasi.map(d => `
+        <div class="py-2.5 flex items-center justify-between gap-2 text-xs">
+          <div class="min-w-0">
+            <div class="font-bold text-sm truncate">${esc(d.judul)}</div>
+            <div class="text-slate-500 truncate">${d.tipe === 'foto' ? 'Foto Drive' : 'Video'} • ${esc(d.url)}</div>
+          </div>
+          <button onclick="deleteDocumentation('${esc(d.id_dok)}')" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-rose-100 text-rose-700 font-semibold">Hapus</button>
+        </div>`).join('') : '<div class="py-4 text-xs text-slate-400">Belum ada dokumentasi.</div>';
+
       renderAdminMembers();
     }
 
@@ -1242,9 +1519,7 @@
           resetSessionForm();
           Swal.fire('Berhasil', res.message, 'success');
           await loadData(res.id_sesi);
-        } else {
-          Swal.fire('Gagal', res.message, 'error');
-        }
+        } else Swal.fire('Gagal', res.message, 'error');
       } catch (err) {
         Swal.fire('Gagal Terhubung', err.message, 'error');
       }
@@ -1272,6 +1547,44 @@
         if (res.status === 'success') {
           Swal.fire('Terhapus', res.message, 'success');
           appState.viewingSessionId = null;
+          await loadData();
+        } else Swal.fire('Gagal', res.message, 'error');
+      } catch (err) {
+        Swal.fire('Gagal Terhubung', err.message, 'error');
+      }
+    }
+
+    async function saveDocumentation(e) {
+      e.preventDefault();
+      Swal.showLoading();
+      try {
+        const res = await postToGAS({
+          action: 'saveDocumentation',
+          pin: appState.adminPin,
+          id_sesi: document.getElementById('dokSesiSelect').value,
+          tipe: document.getElementById('dokTipe').value,
+          judul: document.getElementById('dokJudul').value.trim(),
+          url: document.getElementById('dokUrl').value.trim()
+        });
+        if (res.status === 'success') {
+          document.getElementById('dokJudul').value = '';
+          document.getElementById('dokUrl').value = '';
+          Swal.fire('Berhasil', res.message, 'success');
+          await loadData();
+        } else Swal.fire('Gagal', res.message, 'error');
+      } catch (err) {
+        Swal.fire('Gagal Terhubung', err.message, 'error');
+      }
+    }
+
+    async function deleteDocumentation(id_dok) {
+      const conf = await Swal.fire({ title: 'Hapus Dokumentasi?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Hapus' });
+      if (!conf.isConfirmed) return;
+      Swal.showLoading();
+      try {
+        const res = await postToGAS({ action: 'deleteDocumentation', pin: appState.adminPin, id_dok });
+        if (res.status === 'success') {
+          Swal.fire('Terhapus', res.message, 'success');
           await loadData();
         } else Swal.fire('Gagal', res.message, 'error');
       } catch (err) {
